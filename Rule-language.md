@@ -4,7 +4,7 @@
 adult(?X) :- person(?X), age(?X,?age), ?age >= 18.
 ```
 
-Rules are meaningful and can be read by humans: If you know what ```person``` and ```age``` represent in your application, then you can understand the above rule, no matter what other rules you use, which order you write them in, or how the rules may depend on the outputs of other rules. The emphasis is on what you want to do rather than how it needs to be realized on a technical level, whether you run Nemo [[as a command-line client|Nemo client]] or [[in your browser|browser integration]]. In other words, Nemo is *fully declarative*.
+Rules are meaningful and can be read by humans: If you know what ```person``` and ```age``` represent in your application, then you can understand the above rule, no matter what other rules you use, which order you write them in, or how the rules may depend on the outputs of other rules. The emphasis is on what you want to do rather than how it needs to be realized on a technical level, whether you run Nemo [[as a command-line client|Nemo client]] or [[in your browser|Browser integration]]. In other words, Nemo is *fully declarative*.
 
 In addition, Nemo integrates modern language features. You can use Unicode characters in all your data and identifiers, process URIs and abbreviate them with namespace prefixes, and load data from many file formats. This is also why Nemo deviates from the traditional Prolog-style logic programming syntax in some places.
 
