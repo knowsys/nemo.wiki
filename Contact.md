@@ -1,4 +1,4 @@
-The [[Nemo|Nemo documentation]] developers can be reached in a number of ways. We are happy to hear from you!
+The [[Nemo|Home]] developers can be reached in a number of ways. We are happy to hear from you!
 
 ## Reporting problems
 
