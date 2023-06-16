@@ -1,4 +1,4 @@
-[[Nemo|Nemo documentation]] is controlled by programs in a simple rule language, where a *rule* is a basic "if-then" statement that describes how new information is derived from given information. For example, the following rule states that adults are persons who are at least 18 years old (the "then" part is on the left of `:-`, as is common in logic programming):
+[[Nemo|Home]] is controlled by programs in a simple rule language, where a *rule* is a basic "if-then" statement that describes how new information is derived from given information. For example, the following rule states that adults are persons who are at least 18 years old (the "then" part is on the left of `:-`, as is common in logic programming):
 
 ```
 adult(?X) :- person(?X), age(?X,?age), ?age >= 18.
