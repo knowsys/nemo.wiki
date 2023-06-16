@@ -1,4 +1,4 @@
-The simplest and most direct way of using [[Nemo|Nemo documentation]] is its command-line client, which is called ```nmo```.
+The simplest and most direct way of using [[Nemo|Home]] is its command-line client, which is called ```nmo```.
 
 ## Installation
 
