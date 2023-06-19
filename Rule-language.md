@@ -15,10 +15,12 @@ The following page describes the main features of the Nemo rule language step by
 The core of Nemo is the well-known rule language Datalog (see [Wikipedia](https://en.wikipedia.org/wiki/Datalog)), which allows us to write programs (=sets of rules) like the following:
 
 ```
+% Facts:
 father(alice, bob).
 mother(bob, carla).
 father(bob, darius).
 
+% Rules:
 parent(?X, ?Y) :- mother(?X, ?Y) .
 parent(?X, ?Y) :- father(?X, ?Y) .
 ```
@@ -26,6 +28,7 @@ parent(?X, ?Y) :- father(?X, ?Y) .
 ***Hint:*** You can try out this example, and all the other examples below, at [Nemo's public online demo page](https://tools.iccl.inf.tu-dresden.de/nemo/). Of course, it will also work in the [[Nemo client]], if you have it installed.
 
 Note that all statements end with a full stop `.`, whereas whitespace and linebreaks are often not important.
+Anything from `%` to the end of the current line is a comment.
 The first three lines are *facts* that specify some concrete data for individual elements (denoted by terms like `alice` here).
 The final two lines are proper *rules* with their conclusion (aka *head*) on the left and their premise (aka *body*) on the right of `:-`.
 The question mark `?` signifies *variables*, which act as placeholders for arbitrary elements. For example, the first rule says that "all mothers are parents", or more precisely:
@@ -113,6 +116,12 @@ Besides the shortcuts, values of specific datatypes can always be written in an 
 "42"^^<http://www.w3.org/2001/XMLSchema#integer>  % the integer 42, which could also be written in short form
 "42"^^<http://www.w3.org/2001/XMLSchema#double>   % the float64 42, which could also be written as 42.0
 "2023-06-19"^^<http://www.w3.org/2001/XMLSchema#date> % a Gregorian data without a specific time
+```
+When using this form, it is a good idea to abbreviate the longish datatype IRIs with a prefix, for example:
+```
+@prefix xsd:<http://www.w3.org/2001/XMLSchema#> .
+
+birthdate(alice, "1852-05-04"^^xsd:integer) .
 ```
 
 *TODO: List all specifically supported datatype IRIs somewhere.* 
