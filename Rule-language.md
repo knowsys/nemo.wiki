@@ -10,7 +10,7 @@ In addition, Nemo integrates modern language features. You can use Unicode chara
 
 The following page describes the main features of the Nemo rule language step by step.
 
-## Writing basic rules
+## How to write basic rules
 
 The core of Nemo is the well-known rule language Datalog (see [Wikipedia](https://en.wikipedia.org/wiki/Datalog)), which allows us to write programs (=sets of rules) like the following:
 
@@ -52,6 +52,25 @@ Together with the first set of rules above, this program then computes all ances
 that belong to `alice`. Note that the computation of ancestors is recursive (ancestor facts may entail further ancestor facts).
 Nemo makes sure that each fact is derived only once (even if there are several reasons for it to be there). In particular, this guarantees that basic programs like the above are not in danger of running forever, even if recursive rules are used.
 
+## How to write names and data values
+
+Before diving into further expressive features, it is useful to know how to write names of *predicates* (such as `ancestor` above) and *variables*, and what kind of data values are supported.
+
+- **Predicates** are used to organize data in your knowledge base. For example, in the fact `mother(bob, carla).`, the predicate `mother` specifies the intended relationship, whereas the constant values `bob` and `carla` denote concrete elements that stand in this relation.
+- **Data values** or **constants** denote individual elements. They can be mere names (such as `alice`) or values of datatypes such as integer, string, or some kind of floating point number.
+
+There are three basic forms for predicate names and abstract constant names in Nemo:
+- `alice`, `mother`: Simple string names that can start with a letter and that may also contain numbers or `_`
+- `<http://www.wikidata.org/entity/Q1172264>`: Complete [IRIs](https://en.wikipedia.org/wiki/Internationalized_Resource_Identifier) of whatever form IRIs are allowed to take (this is not limited to URLs but can also be something like <tel:+12-3456-789>, and is not restricted to existing protocols like `http` or `tel`).
+- `wikidata:Q1172264`: A prefixed name that abbreviates a long IRI. For this to work, the prefix must have been declared in the file, for example like this:
+  ```
+  @prefix wikidata: <http://www.wikidata.org/entity/>
+  ```
+
+Internally, Nemo treats all of these as IRIs. Prefixed names are expanded by concatenating prefix and local name (so `wikidata:Q1172264` would be another way of writing `<http://www.wikidata.org/entity/Q1172264>`, and simple string names are interpreted as *relative* IRIs (so `alice` would be another way of writing `<alice>`). You can write your predicate names and constants as you prefer, or use own prefixes as a mere way of adding some "namespaces" to your identifiers.
+
+The syntax of values for concrete datatypes such as `string` or `integer` is explained below.
+
 ## Overview of advanced features
 
 Nemo's rule language extends the basic Datalog features explained above in a number of ways. Details are explained in the following sections. First, however, we give an overview of the main additional capabilities of Nemo's rules:
@@ -67,7 +86,36 @@ Nemo's rule language extends the basic Datalog features explained above in a num
 
 ## Datatypes
 
-*todo*
+Nemo supports various *datatypes*, which denote specific sets of values that Nemo can handle. By default, all data is of type `any`, which simply means that any kind of data value is allowed. More specific datatypes such as `integer` or `string` can be useful in several ways:
+- Specifying a datatype for data that is loaded from sources (such as files) ensures that only such data is loaded. The loader will make an effort to interpret inputs as values of the requested type, and it will ignore data that does not fit.
+- More specific data can often be handled more efficiently, saving time and memory.
+- Some built-in functions may only be available for certain datatypes (such as arithmetic operations for numbers).
+- More specific datatypes can help to resolve ambiguities when using shortcut notation (such as whether `42` refers to that exact integer or an approximation of a floating point value).
+
+Nemo assigns datatypes to each argument of a predicate, and it will do its best to infer what datatype is needed in each place even if you do not declare this. However, for data from external sources, a datatype declaration is often necessary, since Nemo cannot know what it will find in a file until it has read all of it. You can declare the datatype of the arguments of a predicate with the special directive `@declare`, like in this example:
+```
+@declare age(any,integer) .
+```
+The default declaration for most predicates is using `any` in all places. Datatypes supported so far are:
+- `integer`: integer numbers (or unspecified size, but currently limited to unsigned 64bit)
+- `string`: Unicode strings
+- `float64`: 64bit ("double precision") floating point numbers
+- `any`: any value supported in Nemo, including IRIs and all values of all aforementioned types
+
+Nemo supports some shortcuts to denote values of common datatypes:
+- **Strings** are written in single quotes, as in `"Hello world!"`. Note that strings are always different from IRIs (and anything that Nemo reads as IRI), for example `"bob"` is different from `bob` (which corresponds to `<bob>`).
+- **Numbers** are written in the usual decimal notation, as in `42` or `3.6`. Nemo supports different (sometimes incompatible) numerical datatypes, such as `integer` and `float64`, and the interpretation of an input like `3.6` (and whether it is allowed at all) will depend on that type. In places where several (distinct) models of numbers are supported, values without decimal point are interpreted as integers and values with decimal point as float64. 
+
+  *TODO: This is not exactly what is implemented in 0.2.0. Needs update once type inference is reworked.*
+
+Besides the shortcuts, values of specific datatypes can always be written in an explicit, long format that leaves no ambiguity about what is meant. We use the syntax of *datatype literals* in the W3C standard RDF, which are written as `"string value"^^<datatypeIri>`. For example, we can use [XML Schema datatypes](https://www.w3.org/TR/xmlschema-2/) as follows:
+```
+"42"^^<http://www.w3.org/2001/XMLSchema#integer>  % the integer 42, which could also be written in short form
+"42"^^<http://www.w3.org/2001/XMLSchema#double>   % the float64 42, which could also be written as 42.0
+"2023-06-19"^^<http://www.w3.org/2001/XMLSchema#date> % a Gregorian data without a specific time
+```
+
+*TODO: List all specifically supported datatype IRIs somewhere.* 
 
 ## Negation
 
@@ -80,5 +128,4 @@ Nemo's rule language extends the basic Datalog features explained above in a num
 ## Currently undocumented
 
 Besides the TODOs above, there are some more things that are not mentioned anywhere yet:
-* Prefix declarations
 * Output directives
