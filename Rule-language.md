@@ -100,7 +100,7 @@ Nemo assigns datatypes to each argument of a predicate, and it will do its best 
 @declare age(any,integer) .
 ```
 The default declaration for most predicates is using `any` in all places. Datatypes supported so far are:
-- `integer`: integer numbers (or unspecified size, but currently limited to unsigned 64bit)
+- `integer`: integer numbers (of unspecified size, but currently limited to (un)signed 64bit)
 - `string`: Unicode strings
 - `float64`: 64bit ("double precision") floating point numbers
 - `any`: any value supported in Nemo, including IRIs and all values of all aforementioned types
