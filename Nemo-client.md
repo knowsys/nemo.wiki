@@ -5,6 +5,9 @@ The simplest and most direct way of using [[Nemo|Home]] is its command-line clie
 Archives with pre-compiled binaries for various platforms are available from the
 [Nemo releases page](https://github.com/knowsys/nemo/releases).
 To build your own version from source, you need to have an up-to-date installation of Rust.
+Moreover, Nemo requires the following dependency on Linux/Unix systems:
+- OpenSSL development packages (e.g., `libssl-dev` on Ubuntu or `openssl-devel` on Fedora)
+
 Download the source code (from a release or this repository) and run
 
  `cargo build -r`
