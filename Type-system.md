@@ -46,7 +46,7 @@ The serialization of a `Constant` in particular is determined by its `Display` i
 ### Type Checks and Inference
 
 All predicate types are checked for consistency. Before this check happens, types are inferred for wherever possible.
-After all the inferences and checks, unknown types are set to the default type `Any`.
+Unknown types are set to the default type `Any`.
 
 The inferences and checks consider type requirements. A `TypeRequirement` can be `Hard`, `Soft` or `None`.
 `Hard` requirements have to be matched and will error on conflicting requirements.
