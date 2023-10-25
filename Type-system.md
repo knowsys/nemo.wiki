@@ -19,24 +19,24 @@ The physical type of a `PrimitiveType` is determined by `impl From<PrimitiveType
 
 Nemo assigns each predicate that occurs in the input program a list of the above types (one for each position).
 This can be made explicit by the user using e.g. `@declare P(any, string)`.
-For more information on how these types are determined if not given explictely, see [Type Checks and Inference](#type-checks-and-inference) below.
+For more information on how these types are determined if not given explicitly, see [Type Checks and Inference](#type-checks-and-inference) below.
 
-The types of a prediacte determine how a value is handled by Nemo and processed internally. At the moment this also determines how the value is written later.
+The types of a predicate determine how a value is handled by Nemo and processed internally. At the moment this also determines how the value is written later.
 *However, it does not determine how the value is read!*
 Literals that occur directly in the program in rules or facts are processed by the parser, which stores them in an enum named `Constant` that reflects the syntax of the value that has been parsed.
-Note that literals in the rule file are *always* put into the `Constant` datastructure.
+Note that literals in the rule file are *always* put into the `Constant` data structure.
 
-For values that are read from `sources` like `csv` can be handled differently and skip the `Constant` datastructure in some cases.
+For values that are read from `sources` like `csv` can be handled differently and skip the `Constant` data structure in some cases.
 Just like predicates, sources have a type for each predicate position can be annotated with types like `@source P(any, integer) load-csv(...)` that can be different from the types of the predicate.
 (If no types are annotated for a source, it falls back to a defined default; for `csv` this would be `string` for example.)
-Source-types do not (immediately) determine how a value is handled by nemo but it just specifies how a value should be interpreted when reading it.
+Source-types do not (immediately) determine how a value is handled by Nemo but it just specifies how a value should be interpreted when reading it.
 For example, with the above predicate- and source-declarations for `P`, the first column of `P` would be parsed as an rdf-literal and also handled as such by Nemo.
 The second column is read as integers (throwing an error if there is a malformed integer in the column) but then stringify the values and only treat the values as strings internally.
 
 When all values have been read from the program and the sources (and mapped to the desired logical representation), the logical values are converted into their physical representation.
 This conversion is rather straightforward at least for `Integer` and `Float64`.
-For the `Any` type, i.e. rdf-literals stored in the `Constant` datastructure, the `Constant` enum is stringified using the enum variants as prefixes to be able to reverse the mapping later.
-For example, a numeric integer literal `3` is stored as the string `INTEGER:3` and a string litrasl `"my string"` is stored as `STRING:my string`.
+For the `Any` type, i.e. rdf-literals stored in the `Constant` data structure, the `Constant` enum is stringified using the enum variants as prefixes to be able to reverse the mapping later.
+For example, a numeric integer literal `3` is stored as the string `INTEGER:3` and a string literal `"my string"` is stored as `STRING:my string`.
 Internally, we want to be able to combine `Any` and `String` in their physical representations. Therefore, we store strings in logical `String` columns also with a `STRING:` prefix.
 
 After the reasoning process in the physical layer is finished, the values are mapped back to the logical representations according to their logical type.
@@ -45,11 +45,11 @@ The serialization of a `Constant` in particular is determined by its `Display` i
 
 ### Type Checks and Inference
 
-All predicate types are checked for consistency. Before this check happens, types are infered for whereever possible.
+All predicate types are checked for consistency. Before this check happens, types are inferred for wherever possible.
 After all the inferences and checks, unknown types are set to the default type `Any`.
 
 The inferences and checks consider type requirements. A `TypeRequirement` can be `Hard`, `Soft` or `None`.
-`Hard` requirements have to be matched and will error on conflicing requirements.
+`Hard` requirements have to be matched and will error on conflicting requirements.
 `Soft` requirements give a type hint but can be overridden by type inference.
 `None` requirements are simply unknown and can freely be overridden.
 
