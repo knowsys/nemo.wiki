@@ -134,6 +134,46 @@ birthdate(alice, "1852-05-04"^^xsd:integer) .
 
 *todo*
 
+## Aggregates
+
+### Reference
+
+Aggregates can be used in head atoms of Nemo rules. Aggrates are computed after the evalutating body of a rule (e.g. arithmetic operations). Currently, there is a maximum of one aggregate per rule.
+
+The following aggregate functions are available:
+
+-   `#count(?A, ?D1, ?D2, ?D3, ..., ?DN)`: count of distinct tuple values `(?A, ?D1, ?D2, ?D3, ..., ?DN)`. The aggregated variable is required, the distict variables are optional.
+-   `#min(?A)`: minimum numerical value
+-   `#max(?A)`: minimum numerical value
+-   `#sum(?A, ?D1, ?D2, ?D3, ..., ?DN)`: sum of the numberical values of only the first component of distinct tuple values `(?A, ?D1, ?D2, ?D3, ..., ?DN)`. The aggregated variable is required, the distict variables are optional. The distict variables allow to sum up the value of the aggregated variable multiple times, exactly once for ever combination of distinct variable values that are matched.
+
+### Usage
+
+#### Most basic form
+
+Aggregates allow you to combine multiple tuples into one. This is done by computing a function, such as min, max, sum or count, over a body variable of a rule. In general, they are similar to how aggregate functions work in SQL:
+
+```
+# ID and department, and salary
+employee(1, "IT", 40) .
+employee(2, "Sales", 50) .
+employee(3, "Sales", 30) .
+
+departmentCount(#count(?DEPARTMENT)) :- employee(?ID, ?DEPARTMENT, ?SALARY). # This infers the fact `departmentCount(2)`
+```
+
+#### Group-by variables
+
+All variables that you use outside of aggregates in the head will implicitly become group-by variables:
+
+```
+sumOfsalariesByDepartment(?DEPARTMENT, #sum(?SALARY)) :- employee(?ID, ?DEPARTMENT, ?SALARY). # This infers the facts `sumOfsalariesByDepartment("IT", 40)` and `sumOfsalariesByDepartment("Sales", 80)`
+```
+
+#### Distrinct variables
+
+*todo*
+
 ## Currently undocumented
 
 Besides the TODOs above, there are some more things that are not mentioned anywhere yet:
