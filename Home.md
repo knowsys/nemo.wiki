@@ -9,7 +9,7 @@ This page gives an overview of the main Nemo documentation. If you have further 
 * [[Nemo client]]: how to install and run ```nmo```
 * [[Nemo rule language|Rule language]]: basic syntax and all expressive features currently supported
 * [[Examples and benchmarks]]
-* [[Browser integration (nemo-wasm)]]: using Nemo as a client-side WASM application
+* [[Browser integration (nemo%u2010wasm)]]: using Nemo as a client-side WASM application
 * [[Python integration]]: using Nemo from Python
 * [[Publications]]: Background information and ways to cite Nemo
 
