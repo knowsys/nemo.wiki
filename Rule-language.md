@@ -100,6 +100,10 @@ to the external data file. Several variations are possible:
 * For `rdf`, the appropriate parser is chosen based on the file extension in the resource name. Alternatively, any of the supported formats (`ntriples`, `turtle`, `rdfxml`, `nquads`, and `trig`) can be used instead. An optional `base` for resolving relative IRIs can be specified, e.g., `turtle{resource = "…", base = <http://example.org/>}`.
 * If the data file is gzip-compressed, it will be decompressed transparently by Nemo.
 
+## Writing results to files
+
+With the `--save-results` option, Nemo can write the inferred predicates as `csv` files. By default, every IDB predicate (i.e., any predicate ocurring in the head of a rule) is exported. Using `@output` declarations, this can be narrowed to only some predicates: `@output predicate[2] .` Different outut formats are available using `@export predicate[2]: csv{resource = "path/to/file.csv"} .`, which accepts the same parameters as `@import`.
+
 ## Datatypes
 
 Nemo supports various *datatypes*, which denote specific sets of values that Nemo can handle. By default, all data is of type `any`, which simply means that any kind of data value is allowed. More specific datatypes such as `integer` or `string` can be useful in several ways:
