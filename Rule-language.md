@@ -83,9 +83,22 @@ Nemo's rule language extends the basic Datalog features explained above in a num
 * *Negation* in rule bodies to check for pre-conditions that do not hold (*stratified*: facts are not allowed to recursively depend on their own negation)
 * *Value creation* with *existential rules*
 
-## Data sources
+## Working with external data
 
-*todo*
+Nemo allows importing external data files as predicates. The general syntax for this is as follows:
+```
+@import triples[3]: turtle{resource = "path/to/file.ttl"} .
+```
+
+Here, `triples` denotes the predicate that is imported, `3` is the
+arity, `turtle` is the file format, and `path/to/file.ttl` is the path
+to the external data file. Several variations are possible:
+* The `resource` can also be an IRI (`resource = <http://example.org/triples>`), optionally using defined prefixes (`resource = eg:triples`).
+* Instead of specifying the arity numerically, a list of *datatypes* (see below) can be given, e.g., `predicate[any,string,integer]`.
+* Currently, two families of file formats are supported: delimiter-separated values (`dsv`) and RDF (`rdf`).
+* For `dsv`, the delimiter character needs to be specified, e.g., `dsv{resource = "…", delimiter = ";"}` for semicolon-separated values. As shortcuts, `csv` (comma-separated values) and `tsv` (tab-separated values) have appropriate delimiters already defined: `csv{resource = "…"}`.
+* For `rdf`, the appropriate parser is chosen based on the file extension in the resource name. Alternatively, any of the supported formats (`ntriples`, `turtle`, `rdfxml`, `nquads`, and `trig`) can be used instead. An optional `base` for resolving relative IRIs can be specified, e.g., `turtle{resource = "…", base = <http://example.org/>}`.
+* If the data file is gzip-compressed, it will be decompressed transparently by Nemo.
 
 ## Datatypes
 
