@@ -171,12 +171,12 @@ The following aggregate functions are available:
 Aggregates allow you to combine multiple tuples into one. This is done by computing a function, such as min, max, sum or count, over a body variable of a rule. In general, they are similar to how aggregate functions work in SQL:
 
 ```
-# ID and department, and salary
+% ID and department, and salary
 employee(1, "IT", 40) .
 employee(2, "Sales", 50) .
 employee(3, "Sales", 30) .
 
-departmentCount(#count(?DEPARTMENT)) :- employee(?ID, ?DEPARTMENT, ?SALARY). # This infers the fact `departmentCount(2)`
+departmentCount(#count(?DEPARTMENT)) :- employee(?ID, ?DEPARTMENT, ?SALARY). % This infers the fact `departmentCount(2)`
 ```
 
 #### Group-by variables
@@ -184,7 +184,7 @@ departmentCount(#count(?DEPARTMENT)) :- employee(?ID, ?DEPARTMENT, ?SALARY). # T
 All variables that you use outside of aggregates in the head will implicitly become group-by variables:
 
 ```
-sumOfsalariesByDepartment(?DEPARTMENT, #sum(?SALARY)) :- employee(?ID, ?DEPARTMENT, ?SALARY). # This infers the facts `sumOfsalariesByDepartment("IT", 40)` and `sumOfsalariesByDepartment("Sales", 80)`
+sumOfsalariesByDepartment(?DEPARTMENT, #sum(?SALARY)) :- employee(?ID, ?DEPARTMENT, ?SALARY). % This infers the facts `sumOfsalariesByDepartment("IT", 40)` and `sumOfsalariesByDepartment("Sales", 80)`
 ```
 
 #### Distrinct variables
