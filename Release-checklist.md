@@ -15,12 +15,15 @@ This checklist details the steps to take for releasing Nemo version `X.Y.0`.
  - [ ] check that the flake evaluates: `nix flake check`
  - [ ] make sure the `README.md` is up to date
  - [ ] commit the changes: `git add README.md && git commit -m 'Update README'`
- - [ ] tag the release: `git tag -s vX.Y.0 -m 'Nemo version X.Y'`
  - [ ] bump the Nemo version number to `X.Y.1-dev` in `Cargo.toml`
  - [ ] update the cargo dependencies to propagate the new version number: `cargo update` 
  - [ ] commit the changes: `git add Coargo.{toml,lock} && git commit -m 'Bump Nemo version'` 
- - [ ] push the branch and tag: `git push --tags origin release-X.Y`
+ - [ ] push the branch and tag: `git push origin release-X.Y`
  - [ ] create a Pull Request and merge the release branch
+ - [ ] switch to the `main` branch: `git switch main`
+ - [ ] pull them `main` branch: `git pull`
+ - [ ] tag the release, making sure not to include the bump to `X.Y.1-dev`: `git tag -s vX.Y.0 -m 'Nemo version X.Y' HEAD^`
+ - [ ] push the tag: `git push --tags`
 
 ## Create the release
  - [ ] wait for the [release workflow](https://github.com/knowsys/nemo/actions/workflows/release.yml) to create a draft release
