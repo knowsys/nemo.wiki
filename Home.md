@@ -16,5 +16,6 @@ This page gives an overview of the main Nemo documentation. If you have further 
 ## Developer documentation 
 
 * [[Type system / checks / inference|Type system]]
+* [[Release checklist]]
 
 **todo**
