@@ -30,3 +30,10 @@ This checklist details the steps to take for releasing Nemo version `X.Y.0`.
  - [ ] write the release notes for the new release
  - [ ] publish the release
  - [ ] celebrate!
+
+## Recover from mistakes
+ - [ ] delete the release tag on GitHub: `git push origin :vX.Y.0`
+ - [ ] delete the release tag locally: `git tag --delete vX.Y.0`
+ - [ ] create the tag on the correct commit: `git tag -s vX.Y.0 -m 'Nemo version X.Y' <committish>`, where `<committish>` is the correct commit
+ - [ ] push the tag: `git push --tags`
+ - [ ] wait for the [release workflow](https://github.com/knowsys/nemo/actions/workflows/release.yml) to update the release
