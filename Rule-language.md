@@ -218,11 +218,37 @@ When using the [[Nemo command-line client|Nemo client]], some options are availa
 
 ## Negation
 
-*todo*
+Nemo supports negation to check for the absence of facts, but requires that there are no recursive dependency cycles that involve negation (this is called *stratification*). To negate an atom, `~` is used in front of it in rule bodies. 
+
+*todo: expand documentation*
 
 ## Existential rules
 
-*todo*
+Nemo supports so-called *existential rules*, which can entail that some values *exist* without specifying in detail what these values are. In mathematical logic, this corresponds to the use of existential quantifiers in the conclusion of rules. In Nemo, instead of adding logical symbols, we use `!` to denote existential variables in rule heads.
+
+For example, the following tribute to the [FOAF](http://xmlns.com/foaf/spec/) project loads RDF data about people and arranges it in a table. The first rule covers the case where given name and family name are available. The second rule then states that already the availability of the given name should be sufficient to get a row in the `person` table: the existential variable `!family` can be seen as a placeholder value  in this case:
+
+```
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@import rdf: ntriples{resource="mydata.nt.gz"} .
+person(?x, ?given, ?family) :- rdf(?x, foaf:givenName, ?given), rdf(?x, foaf:familyName, ?family) .
+person(?x, ?given, !family) :- rdf(?x, foaf:givenName, ?given) .
+```
+
+Nemo is smart enough to prioritize the first rule, and to apply the second only in cases where we do not yet have a row with the `?x` and `?given` and some concrete family name. In this way, existential rules can be used as fallback values to handle incomplete data. The newly created values are *named nulls*.
+
+Existential rules have several other possible uses besides acting as placeholders for missing values:
+- They can be used for creating unique identifiers ("keys") for tuples. The following rules create the union of two inputs relations, and create a key for each, but Nemo will still make sure that each tuple only has one key (even if it occurs in both inputs):
+```
+result(?v1,?v2,?v3,!key) :- inputA(?v1,?v2,?v3) .
+result(?v1,?v2,?v3,!key) :- inputB(?v1,?v2,?v3) .
+```
+A similar transformation is the so-called *reification* of RDF triples, where we mint identifiers for triples that can subsequently be used to attach further (meta)data to the triple.
+- Existential rules also are known to increase the theoretical computational power of Datalog significantly. While plain Datalog can only express (some) computations that can be performed in polynomial time over the data, existential rules can capture all recursively enumerable computations over a knowledge graph.
+
+There are several ways of processing existential variables in rules. The approach implemented in Nemo is known as the *Datalog-first restricted chase* (sometimes *Datalog-first standard chase*). It has the advantage that it is often successful in creating relatively few null values, and rather re-using known values if any (as in the above example), whereas still being efficient to implement.
+
+***Note:*** Nemo supports several other ways of creating new values (that are not taken from the input). For example, arithmetic operations can be used to create new integer numbers, and string concatenation can be used to form new strings. Such mechanisms have the potential of being used for some of the same purposes as existential variables. The main difference is that these approaches rely on you to specify how a new identifier should look (and making sure that it is new in the first place), whereas existential variables are newly introduced on-demand by Nemo (but have no intelligible name). What is more appropriate should be decided (or tried out) for each application.
 
 ## Aggregates
 
