@@ -4,7 +4,7 @@
 adult(?X) :- person(?X), age(?X,?age), ?age >= 18.
 ```
 
-Rules are meaningful and can be read by humans: If you know what ```person``` and ```age``` represent in your application, then you can understand the above rule, no matter what other rules you use, which order you write them in, or how the rules may depend on the outputs of other rules. The emphasis is on what you want to do rather than how it needs to be realized on a technical level, whether you run Nemo [[as a command-line client|Nemo client]] or [[in your browser|Browser integration]]. In other words, Nemo is *fully declarative*.
+Rules are meaningful and can be read by humans: If you know what `person` and `age` represent in your application, then you can understand the above rule, no matter what other rules you use, which order you write them in, or how the rules may depend on the outputs of other rules. The emphasis is on what you want to do rather than how it needs to be realized on a technical level, whether you run Nemo [[as a command-line client|Nemo client]] or [[in your browser|Browser integration]]. In other words, Nemo is *fully declarative*.
 
 In addition, Nemo integrates modern language features. You can use Unicode characters in all your data and identifiers, process URIs and abbreviate them with namespace prefixes, and load data from many file formats. This is also why Nemo deviates from the traditional Prolog-style logic programming syntax in some places.
 
@@ -62,6 +62,8 @@ Before diving into further expressive features, it is useful to know how to writ
 - **Predicates** are used to organize data in your knowledge base. For example, in the fact `mother(bob, carla).`, the predicate `mother` specifies the intended relationship, whereas the constant values `bob` and `carla` denote concrete elements that stand in this relation.
 - **Data values** or **constants** denote individual elements. They can be mere names (such as `alice`) or values of datatypes such as integer, string, or some kind of floating point number.
 
+### Constants and predicate names
+
 There are three basic forms for predicate names and abstract constant names in Nemo:
 - `alice`, `mother`: Simple string names that can start with a letter and that may also contain numbers or `_`
 - `<http://www.wikidata.org/entity/Q1172264>`: Complete [IRIs](https://en.wikipedia.org/wiki/Internationalized_Resource_Identifier) of whatever form IRIs are allowed to take (this is not limited to URLs but can also be something like <tel:+12-3456-789>, and is not restricted to existing protocols like `http` or `tel`).
@@ -72,14 +74,64 @@ There are three basic forms for predicate names and abstract constant names in N
 
 Internally, Nemo treats all of these as IRIs. Prefixed names are expanded by concatenating prefix and local name (so `wikidata:Q1172264` would be another way of writing `<http://www.wikidata.org/entity/Q1172264>`, and simple string names are interpreted as *relative* IRIs (so `alice` would be another way of writing `<alice>`). You can write your predicate names and constants as you prefer, or use own prefixes as a mere way of adding some "namespaces" to your identifiers.
 
-The syntax of values for concrete datatypes such as `string` or `int` is explained below.
+### Values of other datatypes 
+
+Besides IRIs, values in Nemo can have a whole range of other datatypes, for example to represent strings or numbers. Similar to RDF and SPARQL, Nemo let's you use any type of data in any place, without imposing rigid schema constraints. This is illustrated with the following example:
+
+```
+mydata(a,b) .
+mydata("hello", 42) .
+mydata(3.14, "2023-06-19"^^<http://www.w3.org/2001/XMLSchema#date>) .
+
+resultA(?N + 10) :- mydata(_, ?N) . 
+resultB(?X) :- mydata(?X, ?Y), isIri(?X) . 
+resultC(?D) :- mydata(?X, _), ?D = DATATYPE(?X) .
+```
+
+Here, we create three facts for `mydata`. The first uses abstract constants (=relative IRIs); the second a string and an integer; and the third a double (64bit float) and a date in the XML Schema date type, given as a precise RDF literal syntax with full type IRI. The three rules yield the following results:
+- `resultA` contains a single fact `resultA(52)`, since the `+` function is defined on the integer 42 but not on IRIs or dates
+- `resultB` contains a single fact `resultB(a)`, since this is the only value which is an IRI (checked by `isIri`)
+- `resultC` contains three facts with the types `http://www.w3.org/2001/XMLSchema#anyURL`, `http://www.w3.org/2001/XMLSchema#string`, and `http://www.w3.org/2001/XMLSchema#double`, since these are the XML Schema types that Nemo uses for representing IRIs, strings, and doubles.
+
+In general, most values can be written in the long RDF syntax format `"lexical value"^^<datatype IRI>` and IRIs can always be written with surrounding `<...>`. Prefixes can be declared to abbreviate the IRIs, so the following defines the same facts as in the previous example:
+
+```
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+mydata(<a>,<b>) .
+mydata("hello"^^xsd:string, "42"^^xsd:integer) .
+mydata("3.14"^^xsd:double, "2023-06-19"^^xsd:date) .
+```
+
+However, it is often nicer to use the shortcuts:
+- *Strings* can be written in `"double quotes"` or in `'single quotes'`, and multi-line strings also can be delimited in `"""` and `'''`.
+- *Integers* can be written as plain numerals with an optional sign: `42`, `-23`, `+911` all work.
+- *Double precision floats* can be written with decimal point and optional exponent: `3.14`, `.05`, `10.345E6` all work.
+- *Language-tagged strings* are written like in RDF, e.g., `"Dresden"@de` or `ドレスデン@ja`.
+
+For other datatypes, the long form is needed.
+
+### Datatype support and possible pitfalls
+
+Nemo let's you mix and match data of different types in a single predicate, but it will be very exact when distinguishing
+values of different datatypes. This is generally desired but can be a source of errors, in particular:
+
+- *Strings are not constants*: the value `a` is short for the IRI `<a>` and different from the string `"a"`.
+- *Doubles are not floats*: Nemo supports 64bit and 32 bit floating point numbers (aka "double" and "float"). As in XML Schema, the values of these two encoding systems are always different, so `23.4` is short for `"23.4"^^<http://www.w3.org/2001/XMLSchema#double>` and not the same as `"23.4"^^<http://www.w3.org/2001/XMLSchema#float>`.
+- *Double and float are not integers*: Just like no double ever equals a float, neither doubles nor floats can ever equal an integer. For example, `42` is different from `42.0` for this reason.
+
+Nemo offers a number of built-in functions to explicitly convert between datatypes in order to bridge such discrepancies. For example, `STR` converts values to strings, and `DOUBLE` converts numbers to doubles.
+
+However, Nemo does understand all XML Schema integer types and knows that they have overlapping value spaces. For example, the values `"42"^^<http://www.w3.org/2001/XMLSchema#integer>`, `"42"^^<http://www.w3.org/2001/XMLSchema#long>`, `"42"^^<http://www.w3.org/2001/XMLSchema#unsignedInt>`, and `"42"^^<http://www.w3.org/2001/XMLSchema#byte>`  in Nemo all denote the same number that can be written as `42`. In general, Nemo *normalizes* values of known types so that it does not matter which of several equivalent writings was used. This also means that Nemo has no way of preserving syntactic details across the computation: results will always be formatted in a normalized form.
+
+It is possible to use arbitrary datatypes, including those that Nemo does not know about. Values of such types are treated verbatim (no normalization). Generic built-in functions like `DATATYPE` (retrieving the datatype of a literal) can still be used in such cases.
+
 
 ## Overview of advanced features
 
 Nemo's rule language extends the basic Datalog features explained above in a number of ways. Details are explained in the following sections. First, however, we give an overview of the main additional capabilities of Nemo's rules:
 
 * Loading data from files in various formats
-* Datatypes (such as integer, float, or string) and related functions and predicates
+* Storing and returning data
 * *Negation* in rule bodies to check for pre-conditions that do not hold (*stratified*: facts are not allowed to recursively depend on their own negation)
 * *Value creation* with *existential rules*
 
@@ -115,7 +167,7 @@ This example imports from a CSV file that should have four columns: the first tw
 - `double`: interpret values as double precision floats (f64), if possible
 - `skip`: special format to ignore a column entirely (if used, the imported data has smaller arity than the table in the file)
 
-The same formats can be used in RDF imports as well. RDF has a more precise type system, where every value has an unambiguous type. The formts then mainly act as filters that will remove triples that do not fit (e.g., to load only triples with integer values). For converting values to other datatypes, e.g., from integers to strings, rules with builtin functions (in this case `STR`) can be used after import.
+The same formats can be used in RDF imports as well. RDF has a more precise type system, where every value has an unambiguous type. The formats then mainly act as filters that will remove triples that do not fit (e.g., to load only triples with integer values). For converting values to other datatypes, e.g., from integers to strings, rules with built-in functions (in this case `STR`) can be used after import.
 
 Import directives support various other optional parameters:
 - `limit`: if specified, only at most this many tuples are imported (great for testing when working with large files)
@@ -149,46 +201,11 @@ In exports, it is also possible to omit the `resource` parameter altogether. In 
 @export triples :- ntriples{compression="gzip"} .
 ```
 
-When using the Nemo command-line client, some options are available to overwrite the export directives in the program, to set the output (base) directory, and to control if existing files should be overwritten.
+When using the [[Nemo command-line client|Nemo client]], some options are available to override the export directives in the program, to set the output (base) directory, and to control if existing files should be overwritten.
 
-## Datatypes
+## Built-in functions and predicates
 
-Nemo supports various *datatypes*, which denote specific sets of values that Nemo can handle. By default, all data is of type `any`, which simply means that any kind of data value is allowed. More specific datatypes such as `integer` or `string` can be useful in several ways:
-- Specifying a datatype for data that is loaded from sources (such as files) ensures that only such data is loaded. The loader will make an effort to interpret inputs as values of the requested type, and it will ignore data that does not fit.
-- More specific data can often be handled more efficiently, saving time and memory.
-- Some built-in functions may only be available for certain datatypes (such as arithmetic operations for numbers).
-- More specific datatypes can help to resolve ambiguities when using shortcut notation (such as whether `42` refers to that exact integer or an approximation of a floating point value).
-
-Nemo assigns datatypes to each argument of a predicate, and it will do its best to infer what datatype is needed in each place even if you do not declare this. However, for data from external sources, a datatype declaration is often necessary, since Nemo cannot know what it will find in a file until it has read all of it. You can declare the datatype of the arguments of a predicate with the special directive `@declare`, like in this example:
-```
-@declare age(any,integer) .
-```
-The default declaration for most predicates is using `any` in all places. Datatypes supported so far are:
-- `integer`: integer numbers (of unspecified size, but currently limited to (un)signed 64bit)
-- `string`: Unicode strings
-- `float64`: 64bit ("double precision") floating point numbers
-- `any`: any value supported in Nemo, including IRIs and all values of all aforementioned types
-
-Nemo supports some shortcuts to denote values of common datatypes:
-- **Strings** are written in single quotes, as in `"Hello world!"`. Note that strings are always different from IRIs (and anything that Nemo reads as IRI), for example `"bob"` is different from `bob` (which corresponds to `<bob>`).
-- **Numbers** are written in the usual decimal notation, as in `42` or `3.6`. Nemo supports different (sometimes incompatible) numerical datatypes, such as `integer` and `float64`, and the interpretation of an input like `3.6` (and whether it is allowed at all) will depend on that type. In places where several (distinct) models of numbers are supported, values without decimal point are interpreted as integers and values with decimal point as float64. 
-
-  *TODO: This is not exactly what is implemented in 0.2.0. Needs update once type inference is reworked.*
-
-Besides the shortcuts, values of specific datatypes can always be written in an explicit, long format that leaves no ambiguity about what is meant. We use the syntax of *datatype literals* in the W3C standard RDF, which are written as `"string value"^^<datatypeIri>`. For example, we can use [XML Schema datatypes](https://www.w3.org/TR/xmlschema-2/) as follows:
-```
-"42"^^<http://www.w3.org/2001/XMLSchema#integer>  % the integer 42, which could also be written in short form
-"42"^^<http://www.w3.org/2001/XMLSchema#double>   % the float64 42, which could also be written as 42.0
-"2023-06-19"^^<http://www.w3.org/2001/XMLSchema#date> % a Gregorian data without a specific time
-```
-When using this form, it is a good idea to abbreviate the longish datatype IRIs with a prefix, for example:
-```
-@prefix xsd:<http://www.w3.org/2001/XMLSchema#> .
-
-birthdate(alice, "1852-05-04"^^xsd:integer) .
-```
-
-*TODO: List all specifically supported datatype IRIs somewhere.* 
+*todo*
 
 ## Negation
 
