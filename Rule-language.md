@@ -72,7 +72,7 @@ There are three basic forms for predicate names and abstract constant names in N
 
 Internally, Nemo treats all of these as IRIs. Prefixed names are expanded by concatenating prefix and local name (so `wikidata:Q1172264` would be another way of writing `<http://www.wikidata.org/entity/Q1172264>`, and simple string names are interpreted as *relative* IRIs (so `alice` would be another way of writing `<alice>`). You can write your predicate names and constants as you prefer, or use own prefixes as a mere way of adding some "namespaces" to your identifiers.
 
-The syntax of values for concrete datatypes such as `string` or `integer` is explained below.
+The syntax of values for concrete datatypes such as `string` or `int` is explained below.
 
 ## Overview of advanced features
 
@@ -87,18 +87,40 @@ Nemo's rule language extends the basic Datalog features explained above in a num
 
 Nemo allows importing external data files as predicates. The general syntax for this is as follows:
 ```
-@import triples[3]: turtle{resource = "path/to/file.ttl"} .
+@import table :- csv{resource = "path/to/file.csv"} .
 ```
 
-Here, `triples` denotes the predicate that is imported, `3` is the
-arity, `turtle` is the file format, and `path/to/file.ttl` is the path
-to the external data file. Several variations are possible:
-* The `resource` can also be an IRI (`resource = <http://example.org/triples>`), optionally using defined prefixes (`resource = eg:triples`).
-* Instead of specifying the arity numerically, a list of *datatypes* (see below) can be given, e.g., `predicate[any,string,integer]`.
-* Currently, two families of file formats are supported: delimiter-separated values (`dsv`) and RDF (`rdf`).
-* For `dsv`, the delimiter character needs to be specified, e.g., `dsv{resource = "…", delimiter = ";"}` for semicolon-separated values. As shortcuts, `csv` (comma-separated values) and `tsv` (tab-separated values) have appropriate delimiters already defined: `csv{resource = "…"}`.
-* For `rdf`, the appropriate parser is chosen based on the file extension in the resource name. Alternatively, any of the supported formats (`ntriples`, `turtle`, `rdfxml`, `nquads`, and `trig`) can be used instead. An optional `base` for resolving relative IRIs can be specified, e.g., `turtle{resource = "…", base = <http://example.org/>}`.
-* If the data file is gzip-compressed, it will be decompressed transparently by Nemo.
+Here, `table` denotes the predicate that data is imported to, `csv` is the data format (comma-separated values),
+and `path/to/file.csv` is the path to the file. Instead of a local path, it is also possible to define a URL from
+which data should be downloaded, e.g., `resource = <https://example.org/file.csv>`.
+
+The following formats are currently supported:
+- Delimiter-separated values: `csv`, `tsv` (tab-separated), `dsv` (delimiter required as parameter, e.g., `delimiter=";"`)
+- RDF triples: `ntriples` (NT), `turtle` (Turtle), `rdfxml` (RDF/XML); data is always imported in order "subject, predicate, object"
+- RDF quads: `nquads` (NQuads), `trig` (TRiG); data is always imported in order "graphname, subject, predicate, object"
+
+Some formats, such as CSV, do not specify how values in the file should be interpreted. By default, Nemo will heuristically interpret data.
+For example, in CSV files, the string `123` will be interpreted as an integer, but the string `abc` as a constant name (relative IRI). To control this in more detail, the parameter `format` can be used. It takes a list of format strings, like in the following example:
+
+```
+@import data :- csv{resource="file.csv", format=(string,string,int,any)}
+```
+
+This example imports from a CSV file that should have four columns: the first two will be read as literal strings, the third as an integer, and the final as "anything" that seems right (the default format, also good for IRIs). Lines that cannot be interpreted in this format will be skipped silently, e.g., if a line has something in the third field that does not look like an integer. Therefore, all imported data is guaranteed to have the chosen format. Currently, Nemo supports the following formats:
+
+- `any`: the default best-effort parsing
+- `string`: try to interpret all values as plain strings, fastest import option for CSV
+- `int`: interpret values as integers, if possible
+- `double`: interpret values as double precision floats (f64), if possible
+- `skip`: special format to ignore a column entirely (if used, the imported data has smaller arity than the table in the file)
+
+The same formats can be used in RDF imports as well. RDF has a more precise type system, where every value has an unambiguous type. The formts then mainly act as filters that will remove triples that do not fit (e.g., to load only triples with integer values). For converting values to other datatypes, e.g., from integers to strings, rules with builtin functions (in this case `STR`) can be used after import.
+
+Import directives support various other optional parameters:
+- `limit`: if specified, only at most this many tuples are imported (great for testing when working with large files)
+- `compression`: used to define a compression format (`gzip` or `none`); this will normally be guessed correctly from the file extension, but can be useful for non-standard file names or URLs
+- `delimiter`: only for import format `dsv`, specify a delimiter string (should be a single character)
+- `base`: specify the base IRI to be used when importing RDF data; if given, relative IRIs will be made absolute based on this base; otherwise, relative IRIs remain relative in Nemo
 
 ## Writing results to files
 
