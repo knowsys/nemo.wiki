@@ -98,6 +98,7 @@ The following formats are currently supported:
 - Delimiter-separated values: `csv`, `tsv` (tab-separated), `dsv` (delimiter required as parameter, e.g., `delimiter=";"`)
 - RDF triples: `ntriples` (NT), `turtle` (Turtle), `rdfxml` (RDF/XML); data is always imported in order "subject, predicate, object"
 - RDF quads: `nquads` (NQuads), `trig` (TRiG); data is always imported in order "graphname, subject, predicate, object"
+- General RDF: `rdf` can be used for RDF that is not further specified; the actual format will be guessed using the file name and predicate arity
 
 Some formats, such as CSV, do not specify how values in the file should be interpreted. By default, Nemo will heuristically interpret data.
 For example, in CSV files, the string `123` will be interpreted as an integer, but the string `abc` as a constant name (relative IRI). To control this in more detail, the parameter `format` can be used. It takes a list of format strings, like in the following example:
@@ -122,9 +123,33 @@ Import directives support various other optional parameters:
 - `delimiter`: only for import format `dsv`, specify a delimiter string (should be a single character)
 - `base`: specify the base IRI to be used when importing RDF data; if given, relative IRIs will be made absolute based on this base; otherwise, relative IRIs remain relative in Nemo
 
-## Writing results to files
+## Returning and storing results
 
-With the `--save-results` option, Nemo can write the inferred predicates as `csv` files. By default, every IDB predicate (i.e., any predicate ocurring in the head of a rule) is exported. Using `@output` declarations, this can be narrowed to only some predicates: `@output predicate[2] .` Different outut formats are available using `@export predicate[2]: csv{resource = "path/to/file.csv"} .`, which accepts the same parameters as `@import`.
+To return or store results, you can use `@export` directives, which work analogously to `@import`. For example, the following directive exports the data for predicate `result` to an RDF file in Turtle format:
+
+```
+@export result :- turtle{resource="out.ttl"} .
+```
+
+Export directives largely work like imports, and support the same formats (such as `turtle` in the example) and most of the same parameters. For example, the following export writes a CSV file that contains two columns, with the first formatted as plain string and the second as an integer. The third parameter of the exported predicate `result` is skipped and will not be in the file:
+
+```
+@export result :- csv{resource="out.csv.gz", format=(string,int,skip)} .
+```
+
+The output will be gzipped (guessed from file name). Tuples that contain anything other than a string in the first component and an integer in the second will not be exported and ignored silently. Instead of writing data to a file, one can also return it in the standard output (on the command line). For this, an empty string should be given as a resource, as in this example that prints the first 10 triples in RDF format:
+
+```
+@export triples :- turtle{resource="", limit=10} .
+```
+
+In exports, it is also possible to omit the `resource` parameter altogether. In this case, a default file name will be chosen based on the exported predicate, file format, and compression. For example, the following will export to `triples.nt.gz`:
+
+```
+@export triples :- ntriples{compression="gzip"} .
+```
+
+When using the Nemo command-line client, some options are available to overwrite the export directives in the program, to set the output (base) directory, and to control if existing files should be overwritten.
 
 ## Datatypes
 
