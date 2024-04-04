@@ -125,6 +125,15 @@ However, Nemo does understand all XML Schema integer types and knows that they h
 
 It is possible to use arbitrary datatypes, including those that Nemo does not know about. Values of such types are treated verbatim (no normalization). Generic built-in functions like `DATATYPE` (retrieving the datatype of a literal) can still be used in such cases.
 
+### Blank nodes and nulls
+
+Nemo supports *nulls*, a kind of value mostly used for anonymous placeholder values. In RDF, such values are known as *blank nodes* (or *bnodes*), whereas in relational databases they correspond to *named nulls*. The attribute *named* hints at the fact that there can be many distinct nulls (as opposed to the single `NULL` value of SQL, which is further overloaded to mean either "some unspecified value" or "no value", depending on context). However, the name of a null is only relevant to distinguish them from other nulls, it is not guaranteed to be stable (in fact, Nemo may rename nulls internally), and it can therefore not be used to refer to the null "globally" (e.g., you cannot have several files that all speak about the same named null).
+
+For computational purposes, Nemo treats named nulls just like any other type of data. In particular, the possibility of them being equal to other values does not influence how rules are applied, since Nemo is only interested in cases where values are certainly equal.
+
+To write named nulls in rule and data files, we use a syntax introduced by RDF: `_:nullId`, where the `nullId` is any alphanumeric identifier. Often, one just uses some number, as in `_:234`, and this is what Nemo will do when returning or storing bnodes in files. As stated above, the identifier (name) only serves to distinguish nulls and can change during processing. Nemo merely guarantees that two distinctly named nulls will not be renamed to become the same null.
+
+Due to the difficulty of referring to them globally (or locally in queries), the use of blank nodes is often not practical. However, they play important roles in some file formats (e.g., as auxiliary nodes in W3C OWL/RDF files) and for representing newly invented values in *existential rules*.
 
 ## Overview of advanced features
 
