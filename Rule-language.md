@@ -252,7 +252,7 @@ Nemo supports many standard arithmetic functions. Currently, these include the f
 - `POW(x,y)`: computes the power of x to the y.
 - `REM(x,y)`: computes the remainder of dividing x by y. 
 
-***Known restriction in Nemo v0.5.0.*** As of Nemo v0.5.0, all arithmetic functions require and return 64bit floating point numbers (double), and cannot be applied to integers. The explicit conversion function `DOUBLE` can be used as a workaround.
+***Known restriction in Nemo v0.5.0.*** As of Nemo v0.5.0, arithmetic functions do not support the mixing of different number types in their inputs. For example, `POW(3,4)` returns `81`, and `POW(3.0,4.0)` returns `81.0`, but `POW(3,4.0)` is not defined. Moreover, trigonometric functions like `SIN` require floating point numbers (32bit or 64bit). To use them on integer, explicit conversion with the function `DOUBLE` or `FLOAT` can be used.
 
 Nemo supports the following conversion functions:
 - `INT`: Convert the given value to an integer. This works for various datatypes (not just numbers), but only for data that already corresponds to an integer. The following all evaluate to `42`: `INT(42)`, `INT(42.0)`, `INT("42")`, `INT("42"^^<http://www.w3.org/2001/XMLSchema#gYear>)`, `INT(ROUND(42.1))`. However, `INT(42.1)` does not return a result.
