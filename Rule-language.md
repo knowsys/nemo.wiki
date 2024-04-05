@@ -233,7 +233,7 @@ Nemo supports the following functions on strings.
 - `UCASE` and `LCASE`: convert a string to upper case and lower case, respectively
 - `CONCAT`: creates a new string by concatenating *two* strings
 - `SUBSTR`: currently, this function requires *two* parameters: a string and an integer index. The function returns the substring
-that starts at the given index and extends to the end of the string. (The lack of support for a third length parameter is a limitation of Nemo v0.5.0 that will be fixed in future versions)
+that starts at the given index and extends to the end of the string. (The lack of support for a third length parameter is a limitation of Nemo v0.5.0 that will be fixed in future versions, see [#464](../../issues/464))
 - `STRAFTER`: takes two string parameters A and B, and returns the substring of A that follows the first occurrence of B in A. For example, `STRAFTER("3.14",".")` is `"14"`.
 - `STRBEFORE`: takes two string parameters A and B, and returns the substring of A that ends before the first occurrence of B in A. For example, `STRBEFORE("3.14",".")` is `"3"`.
 - `COMPARE`: compares two strings alphabetically. The result is `-1` if the first string is alphabetically before the second, `1` if it is after, and `0` if they are equal.
