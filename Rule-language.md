@@ -242,7 +242,7 @@ Moreover, there are several test functions on strings that return true or false.
 
 ### Functions for language tagged strings
 
-A language-tagged string is a value like `"Hellow world"@en`. The function `LANG` can be used to extract the language tag (`en` in the example), whereas `STR` can be used to obtain the lexical value (`"Hello world"`).
+A language-tagged string is a value like `"Hello world"@en`. The function `LANG` can be used to extract the language tag (`en` in the example), whereas `STR` can be used to obtain the lexical value (`"Hello world"`).
 
 ### Functions for numbers
 
