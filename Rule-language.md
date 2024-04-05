@@ -135,15 +135,6 @@ To write named nulls in rule and data files, we use a syntax introduced by RDF: 
 
 Due to the difficulty of referring to them globally (or locally in queries), the use of blank nodes is often not practical. However, they play important roles in some file formats (e.g., as auxiliary nodes in W3C OWL/RDF files) and for representing newly invented values in *existential rules*.
 
-## Overview of advanced features
-
-Nemo's rule language extends the basic Datalog features explained above in a number of ways. Details are explained in the following sections. First, however, we give an overview of the main additional capabilities of Nemo's rules:
-
-* Loading data from files in various formats
-* Storing and returning data
-* *Negation* in rule bodies to check for pre-conditions that do not hold (*stratified*: facts are not allowed to recursively depend on their own negation)
-* *Value creation* with *existential rules*
-
 ## Working with external data
 
 Nemo allows importing external data files as predicates. The general syntax for this is as follows:
@@ -224,9 +215,85 @@ length(?X, STRLEN(?X) ) :- input(?X) .
 
 Only one `length` fact will be computed, namely `length("example", 7)`, but there will not be any visible error.
 
-Here is a list of all currenlty supported functions: isInteger, isFloat, isDouble, isIri, isNumeric, isNull, isString, ABS, SQRT, NOT, fullStr, STR, SIN, COS, TAN, STRLEN, UCASE, LCASE, ROUND, CEIL, FLOOR, DATATYPE, LANG, INT, DOUBLE, FLOAT, LOG, POW, COMPARE, CONCAT, CONTAINS, SUBSTR, AND, OR, STRSTARTS, STRENDS, STRBEFORE, STRAFTER, and REM 
+In general, many functions in Nemo are named like corresponding functions in SPARQL, and Nemo strives to implement them in the same way.
 
-*todo: group functions meaningfully and document them further*
+### General-purpose functions
+
+DATATYPE, 
+fullStr, STR, 
+
+### Functions for strings
+
+Nemo supports the following functions on strings.
+- `STRLEN`: computes the (integer) length of a string
+- `UCASE` and `LCASE`: convert a string to upper case and lower case, respectively
+- `CONCAT`: creates a new string by concatenating *two* strings
+- `SUBSTR`: currently, this function requires *two* parameters: a string and an integer index. The function returns the substring
+that starts at the given index and extends to the end of the string. (The lack of support for a third length parameter is a limitation of Nemo v0.5.0 that will be fixed in future versions)
+- `STRAFTER`: takes two string parameters A and B, and returns the substring of A that follows the first occurrence of B in A. For example, `STRAFTER("3.14",".")` is `"14"`.
+- `STRBEFORE`: takes two string parameters A and B, and returns the substring of A that ends before the first occurrence of B in A. For example, `STRBEFORE("3.14",".")` is `"3"`.
+- `COMPARE`: compares two strings alphabetically. The result is `-1` if the first string is alphabetically before the second, `1` if it is after, and `0` if they are equal.
+
+Moreover, there are several test functions on strings that return true or false. Please take note of the remarks about "Functions that return true or false" below when using these:
+
+- `STRSTARTS`: checks if the string given as the first parameter starts with the string given as second parameter
+- `STRENDS`: checks if the string given as the first parameter ends with the string given as second parameter
+- `CONTAINS`: checks if the string given as the first parameter contains the string given as second parameter
+
+### Functions for language tagged strings
+
+A language-tagged string is a value like `"Hellow world"@en`. The function `LANG` can be used to extract the language tag (`en` in the example), whereas `STR` can be used to obtain the lexical value (`"Hello world"`).
+
+### Functions for numbers
+
+Nemo supports many standard arithmetic functions. Currently, these include the following functions on single input parameters:
+`ABS` (absolute), `SQRT` (square root), `SIN` (sine), `COS` (cosine), `TAN` (tangent), `ROUND` (rounding up or down), `CEIL` (rounding up), `FLOOR` (rounding down). Moreover, the following functions require two parameters:
+- `LOG(x,y)`: computes the logarithm of x to base y
+- `POW(x,y)`: computes the power of x to the y.
+- `REM(x,y)`: computes the remainder of dividing x by y. 
+
+***Known restriction in Nemo v0.5.0.*** As of Nemo v0.5.0, all arithmetic functions require and return 64bit floating point numbers (double), and cannot be applied to integers. The explicit conversion function `DOUBLE` can be used as a workaround.
+
+Nemo supports the following conversion functions:
+- `INT`: Convert the given value to an integer. This works for various datatypes (not just numbers), but only for data that already corresponds to an integer. The following all evaluate to `42`: `INT(42)`, `INT(42.0)`, `INT("42")`, `INT("42"^^<http://www.w3.org/2001/XMLSchema#gYear>)`, `INT(ROUND(42.1))`. However, `INT(42.1)` does not return a result.
+- `DOUBLE`: Convert a given value to a double. This function works for various datatypes (not just numbers). For example, the following evaluate to `42.0`: `DOUBLE(42)`, `DOUBLE("42.0"), `DOUBLE("42").`
+- `FLOAT`: Convert a given value to a float. This is analogous to `DOUBLE` but for 32bit floating point numbers.
+
+### Functions that return true or false
+
+Nemo supports the usual Boolean functions (`AND`, `OR`, and `NOT`), but requires them to be written in prefix-notation like other functions, e.g., `OR(?X,?Y)` rather than `?X OR ?Y`. Moreover, there are various test functions that return true if a condition is met. All of the followig expect one argument:
+
+- `isInteger`: tests if the argument is an integer number
+- `isFloat`: tests if the argument is a 32bit floating point number (float)
+- `isDouble`: tests if the argument is a 64bit floating point number (double)
+- `isIri`: tests if the argument is an IRI, including a "plain constant", which Nemo considers to be relative IRIs
+- `isNumeric`: tests if the argument is of any numeric type 
+- `isNull`: tests if the argument is a named null (blank node)
+- `isString`: tests if the argument is a plain string (without a language tag)
+
+***Known restriction in Nemo v0.5.0.*** As of Nemo v0.5.0, functions that return booleans cannot yet be used as predicates in rule atoms.
+For example, the following program computes `result("true"^^<http://www.w3.org/2001/XMLSchema#boolean>)`:
+
+```
+data(a) .
+result(isIri(?x)) :- data(?x) .
+```
+
+However, the following modified program does not work as expected:
+
+```
+data(a) .
+result(?x) :- data(?x), isIri(?x) .
+```
+
+Here, `result` is empty, and in fact, Nemo will consider `isIri` as a user-defined predicate that has no data.
+To perform the intended check, one currently has to require that `isIri` (as a function) returns "true", like so:
+
+```
+result(?x) :- data(?x), isIri(?x) = "true"^^<http://www.w3.org/2001/XMLSchema#boolean> .
+```
+
+If this pattern is required in many places, it would be convenient to define a predicate `isTrue` by giving a single fact `isTrue("true"^^<http://www.w3.org/2001/XMLSchema#boolean>)`. Then one could also write `isTrue(isIri(?x))` in rule bodies.
 
 ## Negation
 
