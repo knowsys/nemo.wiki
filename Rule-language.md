@@ -214,7 +214,19 @@ When using the [[Nemo command-line client|Nemo client]], some options are availa
 
 ## Built-in functions and predicates
 
-*todo*
+Nemo offers many functions and predicates to work with data. In contrast to the user-defined symbols, such functions and predicates are called *built-ins*. Many functions are made for particular types of input data, such as the `STRLEN` function that computes the length of a string. However, built-ins are generally robust and can be used with all kinds of data: if they do not return any valid result for a given input (e.g., when calling `STRLEN` with an integer number as input), then the rule where they are used is not applicable to this data. Here is an example:
+
+```
+input(42) .
+intput("example") .
+length(?X, STRLEN(?X) ) :- input(?X) .
+```
+
+Only one `length` fact will be computed, namely `length("example", 7)`, but there will not be any visible error.
+
+Here is a list of all currenlty supported functions: isInteger, isFloat, isDouble, isIri, isNumeric, isNull, isString, ABS, SQRT, NOT, fullStr, STR, SIN, COS, TAN, STRLEN, UCASE, LCASE, ROUND, CEIL, FLOOR, DATATYPE, LANG, INT, DOUBLE, FLOAT, LOG, POW, COMPARE, CONCAT, CONTAINS, SUBSTR, AND, OR, STRSTARTS, STRENDS, STRBEFORE, STRAFTER, and REM 
+
+*todo: group functions meaningfully and document them further*
 
 ## Negation
 
