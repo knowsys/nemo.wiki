@@ -84,13 +84,13 @@ mydata("hello", 42) .
 mydata(3.14, "2023-06-19"^^<http://www.w3.org/2001/XMLSchema#date>) .
 
 resultA(?N + 10) :- mydata(_, ?N) . 
-resultB(?X) :- mydata(?X, ?Y), isIri(?X) . 
+resultB(?R) :- mydata(?X, ?Y), ?R = SQRT(?X) . 
 resultC(?D) :- mydata(?X, _), ?D = DATATYPE(?X) .
 ```
 
 Here, we create three facts for `mydata`. The first uses abstract constants (=relative IRIs); the second a string and an integer; and the third a double (64bit float) and a date in the XML Schema date type, given as a precise RDF literal syntax with full type IRI. The three rules yield the following results:
 - `resultA` contains a single fact `resultA(52)`, since the `+` function is defined on the integer 42 but not on IRIs or dates
-- `resultB` contains a single fact `resultB(a)`, since this is the only value which is an IRI (checked by `isIri`)
+- `resultB` contains a single fact `resultB(1.772004514666935)`, since `3.14` is the only value in the first parameter to which the square root function `SQRT` can be applied.
 - `resultC` contains three facts with the types `http://www.w3.org/2001/XMLSchema#anyURL`, `http://www.w3.org/2001/XMLSchema#string`, and `http://www.w3.org/2001/XMLSchema#double`, since these are the XML Schema types that Nemo uses for representing IRIs, strings, and doubles.
 
 In general, most values can be written in the long RDF syntax format `"lexical value"^^<datatype IRI>` and IRIs can always be written with surrounding `<...>`. Prefixes can be declared to abbreviate the IRIs, so the following defines the same facts as in the previous example:
