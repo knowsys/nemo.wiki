@@ -217,10 +217,14 @@ Only one `length` fact will be computed, namely `length("example", 7)`, but ther
 
 In general, many functions in Nemo are named like corresponding functions in SPARQL, and Nemo strives to implement them in the same way.
 
+***Known restriction in Nemo v0.5.0.*** As of Nemo v0.5.0, built-in functions are strictly case-sensitive. Using functions that are not recognized by Nemo leads to an error (in fact, a panic). Future versions of Nemo will support user-defined nested functions.
+
 ### General-purpose functions
 
-DATATYPE, 
-fullStr, STR, 
+The following functions can be meaningfully used on data of arbitrary types:
+- `DATATYPE` returns the datatype of the value. For IRIs (and constant), the type is reported as `http://www.w3.org/2001/XMLSchema#anyURI`. For language-tagged strings, the type is `http://www.w3.org/1999/02/22-rdf-syntax-ns#langString`. As of Nemo v0.5.0, named nulls (blank nodes) have no defined type and `DATATYPE` does not return a valid result for such value.
+- `STR` returns the value as a string. For IRIs, this is the IRI string itself. For all other datatypes, this is the canonical form of the lexical value (without any datatype).
+- `fullStr` returns the value as a string that is formatted as in RDF. Such stings would also be correct ways of writing the value in a Nemo rules file (though there might be shorter ways due to Nemo's abbreviations).
 
 ### Functions for strings
 
