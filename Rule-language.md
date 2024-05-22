@@ -151,7 +151,7 @@ The following formats are currently supported:
 - RDF triples: `ntriples` (NT), `turtle` (Turtle), `rdfxml` (RDF/XML); data is always imported in order "subject, predicate, object"
 - RDF quads: `nquads` (NQuads), `trig` (TRiG); data is always imported in order "graphname, subject, predicate, object"
 - General RDF: `rdf` can be used for RDF that is not further specified; the actual format will be guessed using the file name and predicate arity
-- JSON objects: `json` deserializes json data into a table representation consisting of triples of the form "object-id, key, object-id" (see table below, how each json type is represented). The root object of the document always has object-id 0. Furthermore, for each object-id a triple of the form "object-id, `<type>`, type-id" is stored, where type-id is one of `"object"`, `"array"`, `"string"`, `"number"`, `"bool"` or `"null"`. Literal values will be assigned an object-id as well, with a triple of the form "object-id, `<value>`, literal-value"
+- (experimental - not yet in 0.5) JSON objects: `json` deserializes json data into a table representation consisting of triples of the form "object-id, key, object-id" (see table below, how each json type is represented). The root object of the document always has object-id 0. Furthermore, for each object-id a triple of the form "object-id, `<type>`, type-id" is stored, where type-id is one of `"object"`, `"array"`, `"string"`, `"number"`, `"bool"` or `"null"`. Literal values will be assigned an object-id as well, with a triple of the form "object-id, `<value>`, literal-value"
 
 ```
 JSON                              | nemo
