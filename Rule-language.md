@@ -151,6 +151,16 @@ The following formats are currently supported:
 - RDF triples: `ntriples` (NT), `turtle` (Turtle), `rdfxml` (RDF/XML); data is always imported in order "subject, predicate, object"
 - RDF quads: `nquads` (NQuads), `trig` (TRiG); data is always imported in order "graphname, subject, predicate, object"
 - General RDF: `rdf` can be used for RDF that is not further specified; the actual format will be guessed using the file name and predicate arity
+- JSON objects: `json` deserializes json data into a table representation consisting of triples of the form "object-id, key, object-id" (see table below, how each json type is represented). The root object of the document always has object-id 0. Furthermore, for each object-id a triple of the form "object-id, `<type>`, type-id" is stored, where type-id is one of `"object"`, `"array"`, `"string"`, `"number"`, `"bool"` or `"null"`. Literal values will be assigned an object-id as well, with a triple of the form "object-id, `<value>`, literal-value"
+
+JSON                                  | nemo
+-----------------------------------------------
+`{"key1": value1, "key2": value2}`    | (`0`, `type`, `"object"`), (`0`, `"key1"`, `1`), (`0`, `"key2"`, `2`), (`1`, `type`, ...), (`2`, `type`, ...)
+`[value1, value2]`                    | (`0`, `type`, `"array"`), (`0`, `0`, `1`), (`0`, `1`, `2`), (`1`, `type`, ...), (`2`, `type`, ...)
+`"foobar"`                            | (`0`, `type`, `"string"`), (`0`, `value`, `"foobar"`)
+`42.1337`                             | (`0`, `type`, `"number"`), (`0`, `value`, `42.1337`)
+`true`                                | (`0`, `type`, `"bool"`), (`0`, `value`, `"true"^^<http://www.w3.org/2001/XMLSchema#boolean>`)
+`null`                                | (`0`, `type`, `"null"`)
 
 Some formats, such as CSV, do not specify how values in the file should be interpreted. By default, Nemo will heuristically interpret data.
 For example, in CSV files, the string `123` will be interpreted as an integer, but the string `abc` as a constant name (relative IRI). To control this in more detail, the parameter `format` can be used. It takes a list of format strings, like in the following example:
