@@ -184,7 +184,7 @@ Some formats, such as CSV, do not specify how values in the file should be inter
 For example, in CSV files, the string `123` will be interpreted as an integer, but the string `abc` as a constant name (relative IRI). To control this in more detail, the parameter `format` can be used. It takes a list of format strings, like in the following example:
 
 ```
-@import data :- csv{resource="file.csv", format=(string,string,int,any)}
+@import data :- csv{resource="file.csv", format=(string,string,int,any)} .
 ```
 
 This example imports from a CSV file that should have four columns: the first two will be read as literal strings, the third as an integer, and the final as "anything" that seems right (the default format, also good for IRIs). Lines that cannot be interpreted in this format will be skipped silently, e.g., if a line has something in the third field that does not look like an integer. Therefore, all imported data is guaranteed to have the chosen format. Currently, Nemo supports the following formats:
