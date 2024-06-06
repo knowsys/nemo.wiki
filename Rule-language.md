@@ -238,7 +238,7 @@ Nemo offers many functions and predicates to work with data. In contrast to the 
 ```
 input(42) .
 intput("example") .
-length(?X, STRLEN(?X) ) :- input(?X) .
+length(?X, STRLEN(?X)) :- input(?X) .
 ```
 
 Only one `length` fact will be computed, namely `length("example", 7)`, but there will not be any visible error.
@@ -259,9 +259,10 @@ The following functions can be meaningfully used on data of arbitrary types:
 Nemo supports the following functions on strings.
 - `STRLEN`: computes the (integer) length of a string
 - `UCASE` and `LCASE`: convert a string to upper case and lower case, respectively
-- `CONCAT`: creates a new string by concatenating *two* strings
-- `SUBSTR`: currently, this function requires *two* parameters: a string and an integer index. The function returns the substring
-that starts at the given index and extends to the end of the string. (The lack of support for a third length parameter is a limitation of Nemo v0.5.0 that will be fixed in future versions, see [#464](../../issues/464))
+- `CONCAT`: creates a new string by concatenating the input strings
+- `SUBSTR`: this function requires *two* parameters: a string and an integer index. The function returns the substring
+that starts at the given index and extends to the end of the string. 
+- `SUBSTRING`: this function requires *three* parameters: a string, an integer denoting a start position, and an integer denoting a length. The function returns the substring that starts at the given index and has the supplied length.
 - `STRAFTER`: takes two string parameters A and B, and returns the substring of A that follows the first occurrence of B in A. For example, `STRAFTER("3.14",".")` is `"14"`.
 - `STRBEFORE`: takes two string parameters A and B, and returns the substring of A that ends before the first occurrence of B in A. For example, `STRBEFORE("3.14",".")` is `"3"`.
 - `COMPARE`: compares two strings alphabetically. The result is `-1` if the first string is alphabetically before the second, `1` if it is after, and `0` if they are equal.
@@ -283,13 +284,21 @@ Nemo supports many standard arithmetic functions. Currently, these include the f
 - `LOG(x,y)`: computes the logarithm of x to base y
 - `POW(x,y)`: computes the power of x to the y.
 - `REM(x,y)`: computes the remainder of dividing x by y. 
-
-***Known restriction in Nemo v0.5.0.*** As of Nemo v0.5.0, arithmetic functions do not support the mixing of different number types in their inputs ([#467](../../issues/467)). For example, `POW(3,4)` returns `81`, and `POW(3.0,4.0)` returns `81.0`, but `POW(3,4.0)` is not defined. Moreover, trigonometric functions like `SIN` require floating point numbers (32bit or 64bit). To use them on integer, explicit conversion with the function `DOUBLE` or `FLOAT` can be used.
+- `SUM(x_1, ..., x_n)`: computes the sum of the given arguments 
+- `PROD(x_1, ..., x_n)`: computes the product of the given arguments 
+- `MIN(x_1, ..., x_n)`: returns the minimum of the given arguments
+- `MAX(x_1, ..., x_n)`: returns the maximum of the given arguments
+- `LUKA(x_1, ..., x_n)`: computes the Łukasiewicz t-norm for the given arguments
+- `BITAND(x_1, ..., x_n)`: computes the bitwise "and" of the given arguments
+- `BITOR(x_1, ..., x_n)`: computes the bitwise "or" of the given arguments
+- `BITXOR(x_1, ..., x_n)`: computes the bitwise "xor" of the given arguments
 
 Nemo supports the following conversion functions:
 - `INT`: Convert the given value to an integer. This works for various datatypes (not just numbers), but only for data that already corresponds to an integer. The following all evaluate to `42`: `INT(42)`, `INT(42.0)`, `INT("42")`, `INT("42"^^<http://www.w3.org/2001/XMLSchema#gYear>)`, `INT(ROUND(42.1))`. However, `INT(42.1)` does not return a result.
 - `DOUBLE`: Convert a given value to a double. This function works for various datatypes (not just numbers). For example, the following evaluate to `42.0`: `DOUBLE(42)`, `DOUBLE("42.0")`, `DOUBLE("42").`
 - `FLOAT`: Convert a given value to a float. This is analogous to `DOUBLE` but for 32bit floating point numbers.
+
+It is also possible to mix numeric types, which implicitly converts them to 64-bit floating point numbers. For example, `SUM(3 * 4.0, 5, 1.0)` returns the 64-bit floating point number `18.0`.
 
 ### Functions that return true or false
 
