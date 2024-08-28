@@ -4,4 +4,4 @@ The main publication on [[Nemo|Home]] currently is:
 
 A small overview can be found here:
 
-* Alex Ivliev, Stefan Ellmauthaler, Lukas Gerlach, Maximilian Marx, Matthias Meißner, Simon Meusel, Markus Krötzsch **[Nemo: First Glimpse of a New Rule Engine](https://iccl.inf.tu-dresden.de/web/Inproceedings3354)**.  _Proceedings 39th International Conference on Logic Programming (ICLP 2023)_, volume 385 of EPTCS, 333--335, September 2023. <a href="https://iccl.inf.tu-dresden.de/web/Inproceedings3354">PDF + bibtex</a>
+* Alex Ivliev, Stefan Ellmauthaler, Lukas Gerlach, Maximilian Marx, Matthias Meißner, Simon Meusel, Markus Krötzsch **[Nemo: First Glimpse of a New Rule Engine](https://iccl.inf.tu-dresden.de/web/Inproceedings3354)**.  _Proceedings 39th International Conference on Logic Programming (ICLP 2023)_, volume 385 of EPTCS, 333-335, September 2023. <a href="https://iccl.inf.tu-dresden.de/web/Inproceedings3354">PDF + bibtex</a>
