@@ -17,8 +17,8 @@ This checklist details the steps to take for releasing Nemo version `X.Y.0`.
  - [ ] commit the changes: `git add README.md && git commit -m 'Update README'`
  - [ ] bump the Nemo version number to `X.Y.1-dev` in `Cargo.toml`
  - [ ] update the cargo dependencies to propagate the new version number: `cargo update` 
- - [ ] commit the changes: `git add Coargo.{toml,lock} && git commit -m 'Bump Nemo version'` 
- - [ ] push the branch and tag: `git push origin release-X.Y`
+ - [ ] commit the changes: `git add Cargo.{toml,lock} && git commit -m 'Bump Nemo version'` 
+ - [ ] push the branch: `git push origin release-X.Y`
  - [ ] create a Pull Request and merge the release branch
  - [ ] switch to the `main` branch: `git switch main`
  - [ ] pull them `main` branch: `git pull`
