@@ -24,12 +24,12 @@ This checklist details the steps to take for releasing Nemo version `X.Y.0`.
  - [ ] pull them `main` branch: `git pull`
  - [ ] tag the release, making sure not to include the bump to `X.Y.1-dev`: `git tag -s vX.Y.0 -m 'Nemo version X.Y' HEAD^`
  - [ ] push the tag: `git push --tags`
- - [ ] close the [release milestone](https://github.com/knowsys/nemo/milestones)
 
 ## Create the release
  - [ ] wait for the [release workflow](https://github.com/knowsys/nemo/actions/workflows/release.yml) to create a draft release
  - [ ] write the release notes for the new release
  - [ ] publish the release
+ - [ ] close the [release milestone](https://github.com/knowsys/nemo/milestones)
  - [ ] celebrate!
 
 ## Recover from mistakes
